@@ -1,7 +1,12 @@
+
 import os
-import sqlite3
+import uuid
+import boto3
+
 from datetime import date
 from functools import wraps
+from boto3.dynamodb.conditions import Attr
+from botocore.exceptions import ClientError
 
 from flask import (
     Flask, render_template, request,
@@ -13,16 +18,27 @@ from werkzeug.security import (
     check_password_hash
 )
 
+
 app = Flask(__name__)
 
-# Application settings
 app.secret_key = os.environ.get(
     "SECRET_KEY",
     "change-this-to-a-long-random-secret"
 )
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "database.db")
+
+# --------------------------------
+# DYNAMODB CONNECTION
+# --------------------------------
+
+dynamodb = boto3.resource(
+    "dynamodb",
+    region_name=os.environ.get("AWS_DEFAULT_REGION")
+)
+
+users_table = dynamodb.Table("users")
+bookings_table = dynamodb.Table("bookings")
+photographers_table = dynamodb.Table("photographers")
 
 
 # --------------------------------
@@ -53,111 +69,50 @@ TIME_SLOTS = [
 
 
 # --------------------------------
-# DATABASE CONNECTION
-# --------------------------------
-
-def get_db():
-    connection = sqlite3.connect(DATABASE)
-    connection.row_factory = sqlite3.Row
-    return connection
-
-
-# --------------------------------
-# CREATE DATABASE TABLES
+# INITIALIZE PHOTOGRAPHERS
 # --------------------------------
 
 def init_db():
-    connection = get_db()
 
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            email TEXT UNIQUE NOT NULL,
-            phone TEXT NOT NULL,
-            password TEXT NOT NULL
+    response = photographers_table.scan()
+    existing_photographers = response.get("Items", [])
+
+    while response.get("LastEvaluatedKey"):
+        response = photographers_table.scan(
+            ExclusiveStartKey=response["LastEvaluatedKey"]
         )
-    """)
-
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS photographers (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name TEXT NOT NULL,
-            specialty TEXT NOT NULL,
-            description TEXT,
-            image TEXT
+        existing_photographers.extend(
+            response.get("Items", [])
         )
-    """)
 
-    connection.execute("""
-        CREATE TABLE IF NOT EXISTS bookings (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            photographer TEXT NOT NULL,
-            photography_type TEXT NOT NULL,
-            booking_date TEXT NOT NULL,
-            location TEXT NOT NULL,
-            phone TEXT NOT NULL,
-            message TEXT,
-            status TEXT DEFAULT 'Pending',
-            FOREIGN KEY (user_id) REFERENCES users(id)
-        )
-    """)
+    if not existing_photographers:
 
-    # Add new booking columns safely to existing databases
-    existing_columns = {
-        row["name"]
-        for row in connection.execute(
-            "PRAGMA table_info(bookings)"
-        ).fetchall()
-    }
-
-    new_columns = {
-        "package_name": "TEXT",
-        "package_price": "INTEGER",
-        "time_slot": "TEXT"
-    }
-
-    for column, data_type in new_columns.items():
-        if column not in existing_columns:
-            connection.execute(
-                f"ALTER TABLE bookings ADD COLUMN {column} {data_type}"
-            )
-
-    count = connection.execute(
-        "SELECT COUNT(*) FROM photographers"
-    ).fetchone()[0]
-
-    if count == 0:
         photographers = [
-            (
-                "Priya Sharma",
-                "Wedding & Portrait Photography",
-                "Creative photography for unforgettable memories.",
-                "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600"
-            ),
-            (
-                "Rahul Kumar",
-                "Event & Candid Photography",
-                "Capturing natural emotions and celebrations.",
-                "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600"
-            ),
-            (
-                "Ananya Reddy",
-                "Fashion & Pre-Wedding Photography",
-                "Beautiful concepts and artistic photographs.",
-                "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600"
-            )
+            {
+                "photographer_id": "P001",
+                "name": "Priya Sharma",
+                "specialty": "Wedding & Portrait Photography",
+                "description": "Creative photography for unforgettable memories.",
+                "image": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600"
+            },
+            {
+                "photographer_id": "P002",
+                "name": "Rahul Kumar",
+                "specialty": "Event & Candid Photography",
+                "description": "Capturing natural emotions and celebrations.",
+                "image": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600"
+            },
+            {
+                "photographer_id": "P003",
+                "name": "Ananya Reddy",
+                "specialty": "Fashion & Pre-Wedding Photography",
+                "description": "Beautiful concepts and artistic photographs.",
+                "image": "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600"
+            }
         ]
 
-        connection.executemany("""
-            INSERT INTO photographers
-            (name, specialty, description, image)
-            VALUES (?, ?, ?, ?)
-        """, photographers)
-
-    connection.commit()
-    connection.close()
+        for photographer in photographers:
+            photographers_table.put_item(Item=photographer)
 
 
 # --------------------------------
@@ -165,8 +120,10 @@ def init_db():
 # --------------------------------
 
 def login_required(function):
+
     @wraps(function)
     def wrapper(*args, **kwargs):
+
         if "user_id" not in session:
             flash("Please login first.")
             return redirect(url_for("login"))
@@ -220,24 +177,27 @@ def register():
 
         hashed_password = generate_password_hash(password)
 
-        connection = get_db()
-
         try:
-            connection.execute("""
-                INSERT INTO users (name, email, phone, password)
-                VALUES (?, ?, ?, ?)
-            """, (name, email, phone, hashed_password))
 
-            connection.commit()
-
-        except sqlite3.IntegrityError:
-            connection.close()
-            return render_template(
-                "register.html",
-                error="This email is already registered."
+            users_table.put_item(
+                Item={
+                    "email": email,
+                    "name": name,
+                    "phone": phone,
+                    "password": hashed_password
+                },
+                ConditionExpression="attribute_not_exists(email)"
             )
 
-        connection.close()
+        except ClientError as error:
+
+            if error.response["Error"]["Code"] == "ConditionalCheckFailedException":
+                return render_template(
+                    "register.html",
+                    error="This email is already registered."
+                )
+
+            raise
 
         flash("Registration successful! Please login.")
         return redirect(url_for("login"))
@@ -257,18 +217,16 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        connection = get_db()
+        response = users_table.get_item(
+            Key={"email": email}
+        )
 
-        user = connection.execute("""
-            SELECT * FROM users WHERE email = ?
-        """, (email,)).fetchone()
-
-        connection.close()
+        user = response.get("Item")
 
         if user and check_password_hash(user["password"], password):
 
             session.clear()
-            session["user_id"] = user["id"]
+            session["user_id"] = email
             session["user_name"] = user["name"]
 
             flash("Login successful!")
@@ -288,8 +246,10 @@ def login():
 
 @app.route("/logout")
 def logout():
+
     session.clear()
     flash("You have logged out.")
+
     return redirect(url_for("home"))
 
 
@@ -300,13 +260,16 @@ def logout():
 @app.route("/photographers")
 def photographers():
 
-    connection = get_db()
+    response = photographers_table.scan()
+    photographer_list = response.get("Items", [])
 
-    photographer_list = connection.execute("""
-        SELECT * FROM photographers
-    """).fetchall()
-
-    connection.close()
+    while response.get("LastEvaluatedKey"):
+        response = photographers_table.scan(
+            ExclusiveStartKey=response["LastEvaluatedKey"]
+        )
+        photographer_list.extend(
+            response.get("Items", [])
+        )
 
     return render_template(
         "photographers.html",
@@ -322,13 +285,21 @@ def photographers():
 @login_required
 def booking():
 
-    connection = get_db()
+    response = photographers_table.scan()
+    photographer_records = response.get("Items", [])
 
-    photographer_list = connection.execute("""
-        SELECT name FROM photographers
-    """).fetchall()
+    while response.get("LastEvaluatedKey"):
+        response = photographers_table.scan(
+            ExclusiveStartKey=response["LastEvaluatedKey"]
+        )
+        photographer_records.extend(
+            response.get("Items", [])
+        )
 
-    connection.close()
+    photographer_list = [
+        {"name": item["name"]}
+        for item in photographer_records
+    ]
 
     selected_photographer = request.args.get("photographer", "")
 
@@ -337,6 +308,7 @@ def booking():
         photographer = request.form.get("photographer", "").strip()
         package_name = request.form.get("package_name", "").strip()
         time_slot = request.form.get("time_slot", "").strip()
+
         photography_type = request.form.get(
             "photography_type", ""
         ).strip()
@@ -347,6 +319,7 @@ def booking():
         message = request.form.get("message", "").strip()
 
         def show_error(error):
+
             return render_template(
                 "booking.html",
                 photographers=photographer_list,
@@ -357,13 +330,19 @@ def booking():
             )
 
         if not all([
-            photographer, package_name, time_slot,
-            photography_type, booking_date, location, phone
+            photographer,
+            package_name,
+            time_slot,
+            photography_type,
+            booking_date,
+            location,
+            phone
         ]):
             return show_error("Please fill in all required fields.")
 
         try:
             selected_date = date.fromisoformat(booking_date)
+
         except ValueError:
             return show_error("Please enter a valid booking date.")
 
@@ -381,54 +360,57 @@ def booking():
 
         package_price = PACKAGES[photographer][package_name]
 
-        connection = get_db()
+        # Check existing bookings
+        response = bookings_table.scan(
+            FilterExpression=(
+                Attr("photographer").eq(photographer)
+                & Attr("booking_date").eq(booking_date)
+                & Attr("time_slot").eq(time_slot)
+            )
+        )
 
-        # Check whether this photographer already has a booking
-        # for the same date and time.
-        existing_booking = connection.execute("""
-            SELECT id FROM bookings
-            WHERE photographer = ?
-            AND booking_date = ?
-            AND time_slot = ?
-        """, (photographer, booking_date, time_slot)).fetchone()
+        existing_bookings = response.get("Items", [])
 
-        if existing_booking:
-            connection.close()
+        while response.get("LastEvaluatedKey"):
+            response = bookings_table.scan(
+                FilterExpression=(
+                    Attr("photographer").eq(photographer)
+                    & Attr("booking_date").eq(booking_date)
+                    & Attr("time_slot").eq(time_slot)
+                ),
+                ExclusiveStartKey=response["LastEvaluatedKey"]
+            )
+            existing_bookings.extend(
+                response.get("Items", [])
+            )
+
+        if existing_bookings:
             return show_error(
                 "This time slot is already booked. Please choose another."
             )
 
-        connection.execute("""
-            INSERT INTO bookings (
-                user_id,
-                photographer,
-                photography_type,
-                booking_date,
-                location,
-                phone,
-                message,
-                package_name,
-                package_price,
-                time_slot
-            )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (
-            session["user_id"],
-            photographer,
-            photography_type,
-            booking_date,
-            location,
-            phone,
-            message,
-            package_name,
-            package_price,
-            time_slot
-        ))
+        booking_id = str(uuid.uuid4())
 
-        connection.commit()
-        connection.close()
+        bookings_table.put_item(
+            Item={
+                "booking_id": booking_id,
+                "id": booking_id,
+                "user_id": session["user_id"],
+                "photographer": photographer,
+                "photography_type": photography_type,
+                "booking_date": booking_date,
+                "location": location,
+                "phone": phone,
+                "message": message,
+                "status": "Pending",
+                "package_name": package_name,
+                "package_price": package_price,
+                "time_slot": time_slot
+            }
+        )
 
         flash("Your booking has been submitted successfully!")
+
         return redirect(url_for("dashboard"))
 
     return render_template(
@@ -448,20 +430,37 @@ def booking():
 @login_required
 def dashboard():
 
-    connection = get_db()
+    response = users_table.get_item(
+        Key={"email": session["user_id"]}
+    )
 
-    user = connection.execute("""
-        SELECT id, name, email, phone
-        FROM users WHERE id = ?
-    """, (session["user_id"],)).fetchone()
+    user = response.get("Item")
 
-    bookings = connection.execute("""
-        SELECT * FROM bookings
-        WHERE user_id = ?
-        ORDER BY id DESC
-    """, (session["user_id"],)).fetchall()
+    if not user:
+        session.clear()
+        flash("Please login again.")
+        return redirect(url_for("login"))
 
-    connection.close()
+    # Keep an id field for templates that use user.id
+    user["id"] = user["email"]
+
+    response = bookings_table.scan(
+        FilterExpression=Attr("user_id").eq(session["user_id"])
+    )
+
+    bookings = response.get("Items", [])
+
+    while response.get("LastEvaluatedKey"):
+        response = bookings_table.scan(
+            FilterExpression=Attr("user_id").eq(session["user_id"]),
+            ExclusiveStartKey=response["LastEvaluatedKey"]
+        )
+        bookings.extend(response.get("Items", []))
+
+    bookings.sort(
+        key=lambda item: item.get("booking_date", ""),
+        reverse=True
+    )
 
     return render_template(
         "dashboard.html",
@@ -477,4 +476,8 @@ def dashboard():
 init_db()
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(
+        host="0.0.0.0",
+        port=5000,
+        debug=True
+    )
