@@ -1,0 +1,224 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | Capture Moments</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7eee6;
+            color: #3d3029;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #543b30;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .welcome {
+            padding: 35px 7%;
+        }
+
+        .welcome h1 {
+            color: #9b6042;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 0 7%;
+        }
+
+        .card, .booking-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px #0001;
+        }
+
+        .card h2, .booking-section h2 {
+            color: #9b6042;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #9b6042;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .btn:hover {
+            background: #75442f;
+        }
+
+        .booking-section {
+            margin: 35px 7%;
+            overflow-x: auto;
+        }
+
+        .booking-card {
+            border: 1px solid #eadbd0;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .status {
+            color: #9b6042;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 20px;
+            background: #f8f3ef;
+            border-radius: 8px;
+        }
+
+        footer {
+            background: #3d3029;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>📸 Capture Moments</h2>
+
+    <div>
+        <a href="/">Home</a>
+        <a href="/photographers">Photographers</a>
+        <a href="/booking">Book Session</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<section class="welcome">
+    <h1>Welcome, {{ user['name'] }}! ❤️</h1>
+    <p>Welcome to your personal photography dashboard.</p>
+</section>
+
+<section class="cards">
+
+    <div class="card">
+        <h2>👤 My Account</h2>
+        <p><strong>Name:</strong> {{ user['name'] }}</p>
+        <p><strong>Email:</strong> {{ user['email'] }}</p>
+        <p><strong>Phone:</strong> {{ user['phone'] }}</p>
+    </div>
+
+    <div class="card">
+        <h2>📷 Photographers</h2>
+        <p>Explore our photography professionals.</p>
+        <a class="btn" href="/photographers">Explore</a>
+    </div>
+
+    <div class="card">
+        <h2>📅 New Booking</h2>
+        <p>Book your next photography session.</p>
+        <a class="btn" href="/booking">Book Now</a>
+    </div>
+
+</section>
+
+<section class="booking-section">
+
+    <h2>📋 My Booking History</h2>
+
+    {% if bookings %}
+
+        <p>You have {{ bookings|length }} booking(s).</p>
+
+        {% for booking in bookings %}
+
+            <div class="booking-card">
+
+                <h3>Booking #{{ booking['id'] }}</h3>
+
+                <p><strong>Photographer:</strong>
+                    {{ booking['photographer'] }}
+                </p>
+
+                <p><strong>Package:</strong>
+                    {{ booking['package_name'] or 'Not specified' }}
+                </p>
+
+                <p><strong>Package Price:</strong>
+                    {% if booking['package_price'] %}
+                        ₹{{ "{:,.0f}".format(booking['package_price']) }}
+                    {% else %}
+                        Not specified
+                    {% endif %}
+                </p>
+
+                <p><strong>Photography Type:</strong>
+                    {{ booking['photography_type'] }}
+                </p>
+
+                <p><strong>Date:</strong>
+                    {{ booking['booking_date'] }}
+                </p>
+
+                <p><strong>Time:</strong>
+                    {{ booking['time_slot'] or 'Not specified' }}
+                </p>
+
+                <p><strong>Location:</strong>
+                    {{ booking['location'] }}
+                </p>
+
+                <p><strong>Phone:</strong>
+                    {{ booking['phone'] }}
+                </p>
+
+                <p><strong>Additional Details:</strong>
+                    {{ booking['message'] or 'None' }}
+                </p>
+
+                <p class="status">
+                    Booking Status: {{ booking['status'] }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+            <p>You haven't made any bookings yet.</p>
+            <a href="/booking" class="btn">Make Your First Booking</a>
+        </div>
+
+    {% endif %}
+
+</section>
+
+<footer>
+    <p>© 2026 Capture Moments. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>
+```

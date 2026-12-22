@@ -1,0 +1,134 @@
+
+/* BASIC SETTINGS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #faf8f5;
+    color: #292421;
+}
+
+/* NAVIGATION BAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    background: white;
+}
+
+.navbar h2 {
+    color: #a35d40;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #292421;
+    margin-left: 22px;
+    font-weight: bold;
+}
+
+.nav-btn {
+    background: #a35d40;
+    color: white !important;
+    padding: 12px 20px;
+    border-radius: 6px;
+}
+
+/* HOMEPAGE HERO SECTION */
+.hero {
+    min-height: 550px;
+    display: flex;
+    align-items: center;
+    padding: 70px 10%;
+    background: linear-gradient(
+        120deg,
+        #35251f,
+        #81533d,
+        #b88a68
+    );
+    color: white;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: 55px;
+    margin: 20px 0;
+}
+
+.description {
+    font-size: 18px;
+    line-height: 1.7;
+    margin-bottom: 35px;
+}
+
+/* BUTTON */
+.main-btn {
+    display: inline-block;
+    background: #e6ad82;
+    color: #292421;
+    text-decoration: none;
+    padding: 15px 25px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+/* FEATURES */
+.features {
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.features h2 {
+    margin-bottom: 35px;
+}
+
+.feature-container {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    flex: 1;
+    min-width: 220px;
+}
+
+.feature-card h3 {
+    color: #a35d40;
+    margin-bottom: 15px;
+}
+
+.feature-card p {
+    line-height: 1.6;
+}
+
+/* FOOTER */
+footer {
+    background: #292421;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+/* MOBILE RESPONSIVE */
+@media(max-width: 700px) {
+    .navbar {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .hero h1 {
+        font-size: 36px;
+    }
+}

@@ -1,0 +1,279 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book a Session | Capture Moments</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7eee6;
+            color: #3d3029;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            color: #543b30;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 40px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #0001;
+        }
+
+        h1 {
+            text-align: center;
+            color: #9b6042;
+        }
+
+        label {
+            display: block;
+            margin-top: 14px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            height: 90px;
+            resize: vertical;
+        }
+
+        .price-box {
+            background: #f8f3ef;
+            padding: 18px;
+            margin-top: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .price-box h2 {
+            color: #9b6042;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 22px;
+            background: #9b6042;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #75442f;
+        }
+
+        .error {
+            color: #b42318;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>📸 Capture Moments</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/photographers">Photographers</a>
+        <a href="/dashboard">Dashboard</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Book Your Photography Session</h1>
+
+    <p style="text-align:center;">
+        Choose your photographer and package for your special occasion.
+    </p>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form action="/booking" method="POST">
+
+        <label>Customer Name</label>
+        <input type="text"
+               value="{{ session.get('user_name', '') }}"
+               readonly>
+
+        <label>Phone Number</label>
+        <input type="tel"
+               name="phone"
+               placeholder="Enter phone number"
+               required>
+
+        <label>Select Photographer</label>
+
+        <select name="photographer" id="photographer" required>
+            <option value="">Choose Photographer</option>
+
+            {% for photographer in photographers %}
+                <option value="{{ photographer['name'] }}"
+                    {% if selected_photographer == photographer['name'] %}
+                        selected
+                    {% endif %}>
+                    {{ photographer['name'] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Select Photography Package</label>
+
+        <select name="package_name" id="package_name" required>
+            <option value="">Choose Package</option>
+        </select>
+
+        <div class="price-box">
+            <h3>Package Price</h3>
+            <h2 id="price">₹0</h2>
+            <p>Price will update when you select a package.</p>
+        </div>
+
+        <label>Photography Type</label>
+
+        <select name="photography_type" required>
+            <option value="">Choose Photography Type</option>
+            <option value="Wedding">Wedding Photography</option>
+            <option value="Birthday">Birthday Photography</option>
+            <option value="Pre-Wedding">Pre-Wedding Photography</option>
+            <option value="Portrait">Portrait Photography</option>
+            <option value="Event">Event Photography</option>
+            <option value="Fashion">Fashion Photography</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Booking Date</label>
+
+        <input type="date"
+               name="booking_date"
+               id="booking_date"
+               required>
+
+        <label>Available Time Slot</label>
+
+        <select name="time_slot" required>
+            <option value="">Choose Time Slot</option>
+
+            {% for slot in time_slots %}
+                <option value="{{ slot }}">{{ slot }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Event Location</label>
+
+        <input type="text"
+               name="location"
+               placeholder="Enter event location"
+               required>
+
+        <label>Additional Details</label>
+
+        <textarea name="message"
+                  placeholder="Tell us more about your requirements"></textarea>
+
+        <button type="submit">Confirm Booking</button>
+
+    </form>
+
+</div>
+
+<script>
+    const packages = {{ packages | tojson }};
+
+    const photographerSelect =
+        document.getElementById("photographer");
+
+    const packageSelect =
+        document.getElementById("package_name");
+
+    const priceDisplay =
+        document.getElementById("price");
+
+    function updatePackages() {
+
+        const photographer = photographerSelect.value;
+
+        packageSelect.innerHTML =
+            '<option value="">Choose Package</option>';
+
+        priceDisplay.textContent = "₹0";
+
+        if (packages[photographer]) {
+
+            for (const [name, price] of
+                Object.entries(packages[photographer])) {
+
+                const option = document.createElement("option");
+
+                option.value = name;
+                option.textContent =
+                    name + " - ₹" + price.toLocaleString("en-IN");
+
+                option.dataset.price = price;
+
+                packageSelect.appendChild(option);
+            }
+        }
+    }
+
+    packageSelect.addEventListener("change", function() {
+
+        const selectedOption =
+            packageSelect.options[packageSelect.selectedIndex];
+
+        const price = selectedOption.dataset.price;
+
+        priceDisplay.textContent = price
+            ? "₹" + Number(price).toLocaleString("en-IN")
+            : "₹0";
+    });
+
+    photographerSelect.addEventListener(
+        "change",
+        updatePackages
+    );
+
+    updatePackages();
+
+    document.getElementById("booking_date").min =
+        new Date().toLocaleDateString("en-CA");
+</script>
+
+</body>
+</html>
+```

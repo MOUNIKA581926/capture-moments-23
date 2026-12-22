@@ -1,0 +1,338 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photographers | Capture Moments</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f8f3ef;
+            color: #3d3029;
+        }
+
+        nav {
+            background: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #543b30;
+            margin: 10px;
+            font-weight: bold;
+        }
+
+        .heading {
+            text-align: center;
+            padding: 45px 15px 20px;
+        }
+
+        .heading h1 {
+            color: #9b6042;
+            font-size: 36px;
+        }
+
+        .heading p {
+            color: #666;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 30px 7%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px #0001;
+            text-align: center;
+            padding-bottom: 25px;
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+        }
+
+        .card h2 {
+            color: #9b6042;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            padding: 0 15px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .rating {
+            color: #e6a329;
+            font-size: 20px;
+            margin: 10px;
+        }
+
+        .price {
+            color: #9b6042;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .package {
+            background: #f8f3ef;
+            margin: 12px 18px;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .package p {
+            margin: 5px;
+        }
+
+        .portfolio {
+            padding: 10px 15px;
+        }
+
+        .portfolio h3 {
+            color: #543b30;
+        }
+
+        .portfolio img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .review {
+            background: #fff8f2;
+            margin: 15px 18px;
+            padding: 12px;
+            border-radius: 8px;
+            font-style: italic;
+        }
+
+        .review p {
+            margin: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #9b6042;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 12px;
+        }
+
+        .btn:hover {
+            background: #75442f;
+        }
+
+        footer {
+            text-align: center;
+            background: #3d3029;
+            color: white;
+            padding: 25px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                justify-content: center;
+            }
+
+            .heading h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>📸 Capture Moments</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/photographers">Photographers</a>
+        <a href="/booking">Booking</a>
+        <a href="/login">Login</a>
+    </div>
+</nav>
+
+<section class="heading">
+    <h1>Meet Our Photographers</h1>
+    <p>Discover talented photographers, explore their work and choose your perfect match.</p>
+</section>
+
+<section class="gallery">
+
+    <!-- PHOTOGRAPHER 1 -->
+    <div class="card">
+
+        <img class="profile-img"
+             src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600"
+             alt="Priya photographer profile">
+
+        <h2>Priya Sharma</h2>
+        <p>Wedding & Portrait Photographer</p>
+
+        <div class="rating">★★★★★</div>
+        <p>5.0 / 5 (Sample rating)</p>
+
+        <p>Creative photography for unforgettable memories.</p>
+
+        <div class="portfolio">
+            <h3>My Photography Work</h3>
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600"
+                 alt="Wedding photography portfolio">
+            <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600"
+                 alt="Couple photography portfolio">
+        </div>
+
+        <h3>Photography Packages</h3>
+
+        <div class="package">
+            <p><strong>Portrait Shoot</strong></p>
+            <p class="price">₹2,000</p>
+            <p>1 Hour Photography</p>
+        </div>
+
+        <div class="package">
+            <p><strong>Wedding Shoot</strong></p>
+            <p class="price">₹15,000</p>
+            <p>Wedding Photography Package</p>
+        </div>
+
+        <div class="review">
+            <p>"Beautiful pictures and a wonderful experience!"</p>
+            <p><strong>Sample review</strong></p>
+        </div>
+
+        <a class="btn" href="/booking?photographer=Priya%20Sharma">
+            Book Priya
+        </a>
+
+    </div>
+
+
+    <!-- PHOTOGRAPHER 2 -->
+    <div class="card">
+
+        <img class="profile-img"
+             src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600"
+             alt="Rahul photographer profile">
+
+        <h2>Rahul Kumar</h2>
+        <p>Event & Candid Photographer</p>
+
+        <div class="rating">★★★★★</div>
+        <p>4.9 / 5 (Sample rating)</p>
+
+        <p>Capturing natural emotions and beautiful celebrations.</p>
+
+        <div class="portfolio">
+            <h3>My Photography Work</h3>
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=600"
+                 alt="Event photography portfolio">
+            <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600"
+                 alt="Celebration photography portfolio">
+        </div>
+
+        <h3>Photography Packages</h3>
+
+        <div class="package">
+            <p><strong>Event Shoot</strong></p>
+            <p class="price">₹3,000</p>
+            <p>2 Hours Photography</p>
+        </div>
+
+        <div class="package">
+            <p><strong>Full Event Package</strong></p>
+            <p class="price">₹8,000</p>
+            <p>Full Event Coverage</p>
+        </div>
+
+        <div class="review">
+            <p>"Very professional and captured every special moment!"</p>
+            <p><strong>Sample review</strong></p>
+        </div>
+
+        <a class="btn" href="/booking?photographer=Rahul%20Kumar">
+            Book Rahul
+        </a>
+
+    </div>
+
+
+    <!-- PHOTOGRAPHER 3 -->
+    <div class="card">
+
+        <img class="profile-img"
+             src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600"
+             alt="Ananya photographer profile">
+
+        <h2>Ananya Reddy</h2>
+        <p>Fashion & Pre-Wedding Photographer</p>
+
+        <div class="rating">★★★★★</div>
+        <p>4.8 / 5 (Sample rating)</p>
+
+        <p>Beautiful concepts and artistic photographs.</p>
+
+        <div class="portfolio">
+            <h3>My Photography Work</h3>
+            <img src="https://images.unsplash.com/photo-1532712938310-34cb3982ef74?w=600"
+                 alt="Pre-wedding photography portfolio">
+            <img src="https://images.unsplash.com/photo-1529636798458-92182e662485?w=600"
+                 alt="Fashion photography portfolio">
+        </div>
+
+        <h3>Photography Packages</h3>
+
+        <div class="package">
+            <p><strong>Fashion Shoot</strong></p>
+            <p class="price">₹2,500</p>
+            <p>1 Hour Photography</p>
+        </div>
+
+        <div class="package">
+            <p><strong>Pre-Wedding Shoot</strong></p>
+            <p class="price">₹5,000</p>
+            <p>2 Hours Photography</p>
+        </div>
+
+        <div class="review">
+            <p>"Amazing creativity and lovely photographs!"</p>
+            <p><strong>Sample review</strong></p>
+        </div>
+
+        <a class="btn" href="/booking?photographer=Ananya%20Reddy">
+            Book Ananya
+        </a>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>© 2026 Capture Moments. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>
+```

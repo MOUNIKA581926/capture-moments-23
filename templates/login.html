@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Capture Moments</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7eee6;
+            color: #3d3029;
+        }
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: #543b30;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 420px;
+            margin: 65px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #0001;
+        }
+        h1 { text-align: center; color: #9b6042; }
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 10px 0 18px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #9b6042;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #75442f; }
+        .small { text-align: center; margin-top: 20px; }
+        .small a { color: #9b6042; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>📸 Capture Moments</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/photographers">Photographers</a>
+        <a href="/register">Register</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Welcome Back!</h1>
+    <p style="text-align:center;">Login to your Capture Moments account.</p>
+
+    <form action="/login" method="POST">
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Enter your password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p class="small">
+        Don't have an account?
+        <a href="/register">Create an account</a>
+    </p>
+</div>
+
+</body>
+</html>

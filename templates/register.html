@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | Capture Moments</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f7eee6;
+            color: #3d3029;
+        }
+        nav {
+            background: white;
+            padding: 20px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        nav a {
+            color: #543b30;
+            text-decoration: none;
+            margin: 10px;
+            font-weight: bold;
+        }
+        .container {
+            max-width: 460px;
+            margin: 45px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px #0001;
+        }
+        h1 { text-align: center; color: #9b6042; }
+        input {
+            width: 100%;
+            padding: 13px;
+            margin: 9px 0 16px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #9b6042;
+            color: white;
+            border: 0;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #75442f; }
+        .small { text-align: center; margin-top: 20px; }
+        .small a { color: #9b6042; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <h2>📸 Capture Moments</h2>
+    <div>
+        <a href="/">Home</a>
+        <a href="/photographers">Photographers</a>
+        <a href="/login">Login</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Create Account</h1>
+    <p style="text-align:center;">Join Capture Moments today!</p>
+
+    <form action="/register" method="POST">
+
+        <label>Full Name</label>
+        <input type="text" name="name"
+               placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" name="email"
+               placeholder="Enter your email" required>
+
+        <label>Phone Number</label>
+        <input type="tel" name="phone"
+               placeholder="Enter your phone number" required>
+
+        <label>Password</label>
+        <input type="password" name="password"
+               placeholder="Create a password"
+               minlength="6" required>
+
+        <label>Confirm Password</label>
+        <input type="password" name="confirm_password"
+               placeholder="Enter password again"
+               minlength="6" required>
+
+        <button type="submit">Create Account</button>
+
+    </form>
+
+    <p class="small">
+        Already have an account?
+        <a href="/login">Login here</a>
+    </p>
+</div>
+
+</body>
+</html>
