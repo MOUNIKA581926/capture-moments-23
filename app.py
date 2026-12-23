@@ -2,6 +2,10 @@
 import os
 import uuid
 import boto3
+sns_client = boto3.client(
+    "sns",
+    region_name=os.environ.get("AWS_DEFAULT_REGION", "ap-southeast-2")
+)
 
 from datetime import date
 from functools import wraps
