@@ -412,8 +412,8 @@ def booking():
                 "time_slot": time_slot
             }
         )
-                try:
-            sns_client.publish(
+        try:
+                    sns_client.publish(
                 TopicArn=os.environ["SNS_TOPIC_ARN"],
                 Subject="New Capture Moments Booking",
                 Message=f"""
