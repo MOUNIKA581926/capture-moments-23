@@ -412,6 +412,29 @@ def booking():
                 "time_slot": time_slot
             }
         )
+                try:
+            sns_client.publish(
+                TopicArn=os.environ["SNS_TOPIC_ARN"],
+                Subject="New Capture Moments Booking",
+                Message=f"""
+A new photography booking has been received!
+
+Booking ID: {booking_id}
+Customer Email: {session["user_id"]}
+Photographer: {photographer}
+Photography Type: {photography_type}
+Booking Date: {booking_date}
+Time Slot: {time_slot}
+Package: {package_name}
+Package Price: {package_price}
+Location: {location}
+Phone: {phone}
+Message: {message}
+Status: Pending
+"""
+            )
+        except Exception as e:
+            print("SNS notification failed:", e)
 
         flash("Your booking has been submitted successfully!")
 
